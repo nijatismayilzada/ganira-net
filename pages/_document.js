@@ -2,11 +2,10 @@ import Document, {Head, Html, Main, NextScript} from 'next/document'
 
 export default class MyDocument extends Document {
     render() {
+        const locale = this.props.locale || 'en'
         return (
-            <Html lang="en" data-theme="light">
-                <Head>
-                    <link rel="shortcut icon" href="/assets/glogo.png"/>
-                </Head>
+            <Html lang={locale} data-theme="light">
+                <Head/>
                 <body>
                 <Main/>
                 <NextScript/>

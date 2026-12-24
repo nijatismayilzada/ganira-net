@@ -2,16 +2,24 @@ import Container from '../components/container'
 import Header from '../components/header'
 import Seo from '../components/seo'
 import ArticlePreview from '../components/article-preview'
-import {compressImage, generateRss, getAllArticles} from '../lib/build-lib'
+import {compressImage, generateRss, generateSitemap, getAllArticles} from '../lib/build-lib'
+import {getLocalSeo} from '../lib/seo-config'
 import Hero from '../components/hero'
 
 export default function Index({articles, categories, localSeo}) {
+    const canonicalPath = localSeo.locale === 'en' ? '/' : `/${localSeo.locale}`
+    const seo = {
+        ...localSeo,
+        ogType: 'website',
+        canonicalPath,
+    }
+
     return (
         <>
-            <Seo seo={localSeo}/>
+            <Seo seo={seo}/>
 
             <Header categories={categories} localSeo={localSeo}/>
-            <Hero title={localSeo.metaTitle} image={"/assets/background.jpeg"}/>
+            <Hero title={localSeo.metaTitle} image="/assets/background.jpeg"/>
 
             <Container>
                 <div className="columns is-multiline">
@@ -31,26 +39,8 @@ export default function Index({articles, categories, localSeo}) {
     )
 }
 
-export const defaultSeo = [
-    {
-        metaTitle: "Living the life of miracles...",
-        metaDescription: "ganira.net - a personal lifestyle blog",
-        locale: "en",
-        shareImage: ""
-    },
-    {
-        metaTitle: "Living the life of miracles...",
-        metaDescription: "ganira.net - Şəxsi blog",
-        locale: "az",
-        shareImage: ""
-    }
-]
-
-
 export async function getStaticProps({locale}) {
-
-
-    const articles = getAllArticles([
+    const allArticles = getAllArticles([
         'title',
         'description',
         'category',
@@ -58,28 +48,29 @@ export async function getStaticProps({locale}) {
         'image',
         'date',
         'slug',
-        'content'
-    ]).filter((article) => article.locale === locale)
-        .sort((a, b) => (a.date < b.date) ? 1 : -1);
+        'content',
+    ])
 
-    const categories = articles.flatMap((article) => article.category).filter((v, i, a) => a.indexOf(v) === i)
-
-    const localSeo = defaultSeo.filter((seo) => seo.locale === locale)[0];
+    const articles = allArticles.filter((article) => article.locale === locale)
+    const categories = [...new Set(articles.map((article) => article.category).filter(Boolean))]
+    const localSeo = getLocalSeo(locale)
 
     for (const article of articles) {
-        const images = article.content.match(/]\(\/article\/(.*?)\)/g);
+        const images = article.content.match(/\]\(\/article\/([^)]+)\)/g)
         if (images) {
             for (const image of images) {
-                await compressImage(image.substr(2).slice(0, -1), article.slug)
+                await compressImage(image.slice(2, -1), article.slug)
             }
         }
-
-        await compressImage(article.image, article.slug);
+        await compressImage(article.image, article.slug)
     }
 
-    await generateRss(articles, localSeo);
+    generateRss(articles, localSeo)
+    generateSitemap(allArticles)
+
+    const previewArticles = articles.map(({content: _content, ...rest}) => rest)
 
     return {
-        props: {articles, categories, localSeo}
-    };
+        props: {articles: previewArticles, categories, localSeo},
+    }
 }

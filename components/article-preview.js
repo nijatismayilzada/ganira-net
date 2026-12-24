@@ -4,17 +4,18 @@ import Link from 'next/link'
 export default function ArticlePreview({title, date, description, slug, image}) {
     return (
         <div className="column is-one-third-desktop is-half-tablet">
-
             <div className="card">
                 <div className="card-image">
-                    <figure className="image ">
-                        <img src={image} alt="Placeholder image"/>
-                    </figure>
+                    <Link href={`/articles/${slug}`}>
+                        <figure className="image">
+                            <img src={image} alt={title}/>
+                        </figure>
+                    </Link>
                 </div>
                 <div className="card-content">
                     <div className="media">
                         <div className="media-content">
-                            <Link as={`/articles/${slug}`} href="/articles/[slug]">
+                            <Link href={`/articles/${slug}`}>
                                 <p className="is-size-5 has-text-weight-medium">{title}</p>
                             </Link>
                         </div>
@@ -28,7 +29,6 @@ export default function ArticlePreview({title, date, description, slug, image}) 
                     </div>
                 </div>
             </div>
-
         </div>
     )
 }

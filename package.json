@@ -2,31 +2,27 @@
   "name": "ganira-net",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3001",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "start": "next start -p 3001",
+    "lint": "eslint ."
   },
   "dependencies": {
-    "bulma": "^1.0.3",
-    "cookie": "^1.0.2",
-    "date-fns": "4.1.0",
-    "disqus-react": "^1.1.5",
-    "gray-matter": "4.0.3",
-    "install": "^0.13.0",
-    "next": "^15.1.6",
-    "npm": "^11.0.0",
-    "react": "^18.3.1",
-    "react-cookie": "^7.2.2",
-    "react-dom": "^18.3.1",
-    "react-markdown": "^9.0.3",
+    "bulma": "^1.0.4",
+    "date-fns": "^4.4.0",
+    "disqus-react": "^1.1.7",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
     "rehype-raw": "^7.0.0",
-    "remark-gfm": "^4.0.0",
-    "sass": "^1.83.4",
-    "sharp": "^0.33.5"
+    "remark-gfm": "^4.0.1",
+    "sass": "^1.109.0",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "eslint": "9.19.0",
-    "eslint-config-next": "^15.1.6"
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3"
   }
 }

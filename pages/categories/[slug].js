@@ -3,17 +3,24 @@ import Header from '../../components/header'
 import Seo from '../../components/seo'
 import ArticlePreview from '../../components/article-preview'
 import {getAllArticles} from '../../lib/build-lib'
-import {defaultSeo} from '..'
+import {getLocalSeo} from '../../lib/seo-config'
 import Hero from '../../components/hero'
 
 export default function Category({articles, categories, localSeo, currentCategory}) {
+    const prefix = localSeo.locale === 'en' ? '' : `/${localSeo.locale}`
+    const seo = {
+        ...localSeo,
+        metaTitle: `${currentCategory} - ganira.net`,
+        ogType: 'website',
+        canonicalPath: `${prefix}/categories/${encodeURIComponent(currentCategory)}`,
+    }
+
     return (
         <>
-            <Seo seo={localSeo}/>
+            <Seo seo={seo}/>
 
             <Header categories={categories} localSeo={localSeo}/>
-
-            <Hero title={currentCategory} image={"/assets/background.jpeg"}/>
+            <Hero title={currentCategory} image="/assets/background.jpeg"/>
 
             <Container>
                 <div className="columns is-multiline">
@@ -33,9 +40,7 @@ export default function Category({articles, categories, localSeo, currentCategor
     )
 }
 
-
 export async function getStaticProps({params, locale}) {
-
     const articles = getAllArticles([
         'title',
         'description',
@@ -44,35 +49,38 @@ export async function getStaticProps({params, locale}) {
         'image',
         'date',
         'slug',
-        'content'
     ]).filter((article) => article.locale === locale)
-        .sort((a, b) => (a.date < b.date) ? 1 : -1);
-
-    const articlesOfCategory = articles.filter((article) => article.category === params.slug)
 
     const currentCategory = params.slug
-
-    const categories = articles.flatMap((article) => article.category).filter((v, i, a) => a.indexOf(v) === i)
-
-    const localSeo = defaultSeo.filter((seo) => seo.locale === locale)[0];
+    const articlesOfCategory = articles.filter((article) => article.category === currentCategory)
+    const categories = [...new Set(articles.map((article) => article.category).filter(Boolean))]
+    const localSeo = getLocalSeo(locale)
 
     return {
-        props: {articles: articlesOfCategory, categories, localSeo, currentCategory}
-    };
+        props: {articles: articlesOfCategory, categories, localSeo, currentCategory},
+    }
 }
 
 export async function getStaticPaths() {
     const articles = getAllArticles(['category', 'locale'])
+    const seen = new Set()
+    const paths = []
+
+    for (const article of articles) {
+        if (!article.category || !article.locale) continue
+        const key = `${article.locale}:${article.category}`
+        if (seen.has(key)) continue
+        seen.add(key)
+        paths.push({
+            params: {
+                slug: article.category,
+            },
+            locale: article.locale,
+        })
+    }
 
     return {
-        paths: articles.map((article) => {
-            return {
-                params: {
-                    slug: article.category,
-                },
-                locale: article.locale,
-            }
-        }),
+        paths,
         fallback: false,
     }
 }

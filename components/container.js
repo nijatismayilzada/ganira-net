@@ -1,8 +1,8 @@
-export default function Container({children}) {
+export default function Container({children, as: Tag = 'main'}) {
     return (
         <section className="section">
             <div className="container is-max-desktop">
-                <main>{children}</main>
+                <Tag>{children}</Tag>
             </div>
         </section>
     )
