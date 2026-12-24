@@ -3,6 +3,14 @@ const nextConfig = {
     reactStrictMode: true,
     poweredByHeader: false,
     staticPageGenerationTimeout: 180,
+    outputFileTracingExcludes: {
+        '*': [
+            './_articles/**/*',
+            './public/**/*',
+            './node_modules/sharp/**/*',
+            './node_modules/@img/**/*',
+        ],
+    },
     i18n: {
         locales: ['en', 'az'],
         defaultLocale: 'en',
